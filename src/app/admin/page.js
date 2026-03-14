@@ -22,7 +22,6 @@ export default function AdminDashboard() {
 
   // --- 2. Data Fetching & Real-time Logic ---
   useEffect(() => {
-    // Only connect to Supabase if the user is authenticated
     if (!isAuthenticated) return;
 
     const fetchOrders = async () => {
@@ -43,16 +42,12 @@ export default function AdminDashboard() {
 
     fetchOrders();
 
-    // Listen for NEW orders in real-time
     const channel = supabase
       .channel('admin-updates')
       .on('postgres_changes', 
         { event: 'INSERT', schema: 'public', table: 'orders' }, 
         (payload) => {
-          // Add new order to the top of the list
           setOrders((prev) => [payload.new, ...prev]);
-          
-          // Optional: Play a sound when a new order arrives
           const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3');
           audio.play().catch(e => console.log("Audio play blocked"));
         }
@@ -62,7 +57,7 @@ export default function AdminDashboard() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [isAuthenticated]); // Reruns when password becomes correct
+  }, [isAuthenticated]);
 
   // --- 3. Login Screen UI ---
   if (!isAuthenticated) {
@@ -99,7 +94,7 @@ export default function AdminDashboard() {
 
   // --- 4. Main Dashboard UI ---
   return (
-    <div className="min-h-screen bg-[#F8FAFC] p-4 md:p-8">
+    <div className="min-h-screen bg-[#F8FAFC] p-4 md:p-8 text-slate-900">
       <div className="max-w-5xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <div>
@@ -132,7 +127,7 @@ export default function AdminDashboard() {
                       <Package size={24} />
                     </div>
                     <div>
-                      <h3 className="font-black text-slate-900 text-lg">{order.customer_name}</h3>
+                      <h3 className="font-black text-slate-900 text-lg">{order.customer_name || 'Unknown Client'}</h3>
                       <div className="flex items-center gap-3 text-slate-500 text-sm font-bold">
                         <span className="flex items-center gap-1"><Hash size={14}/> {order.id.toString().slice(-4)}</span>
                         <span className="flex items-center gap-1"><Clock size={14}/> {new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
@@ -141,16 +136,19 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-6">
+                    {/* UPDATED: contact_number */}
                     <div className="flex items-center gap-2 text-slate-600 font-bold bg-slate-50 px-4 py-2 rounded-xl">
                       <Phone size={16} className="text-blue-500" />
-                      {order.phone}
+                      {order.contact_number || 'No contact'}
                     </div>
+                    {/* UPDATED: delivery_location */}
                     <div className="flex items-center gap-2 text-slate-600 font-bold">
                       <MapPin size={16} className="text-red-500" />
-                      {order.location}
+                      {order.delivery_location || 'No location'}
                     </div>
+                    {/* UPDATED: total_quantity */}
                     <div className="bg-blue-600 text-white px-5 py-2 rounded-full font-black text-sm">
-                      {order.quantity} Units
+                      {order.total_quantity || 0} Units
                     </div>
                   </div>
                 </motion.div>
