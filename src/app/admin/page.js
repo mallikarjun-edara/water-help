@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Phone, MapPin, Package, Clock, CheckCircle, Hash } from 'lucide-react';
+import { Phone, MapPin, Package, Clock, CheckCircle, Hash, Lock } from 'lucide-react';
 
 export default function AdminDashboard() {
   const [orders, setOrders] = useState([]);
