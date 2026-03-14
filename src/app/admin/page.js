@@ -7,6 +7,19 @@ import { Phone, MapPin, Package, Clock, CheckCircle, Hash } from 'lucide-react';
 export default function AdminDashboard() {
   const [orders, setOrders] = useState([]);
   const [isSyncing, setIsSyncing] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [passwordInput, setPasswordInput] = useState("");
+  const handleLogin = (e) => {
+    e.preventDefault();
+    // Set your own password here!
+    if (passwordInput === "Factory2026") { 
+      setIsAuthenticated(true);
+    } else {
+      alert("Incorrect Password");
+    }
+  };
+  useEffect(() => {
+    if (!isAuthenticated) return;
 
   useEffect(() => {
     // 1. Initial Fetch of recent 10 orders
@@ -44,8 +57,38 @@ export default function AdminDashboard() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, []);
-
+  }
+  , [isAuthenticated]);
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-6">
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.9 }} 
+          animate={{ opacity: 1, scale: 1 }}
+          className="bg-white p-8 rounded-[32px] shadow-2xl max-w-sm w-full text-center"
+        >
+          <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <Lock size={32} />
+          </div>
+          <h2 className="text-2xl font-black text-slate-900 mb-2">Admin Access</h2>
+          <p className="text-slate-500 text-sm font-bold mb-6">Enter password to view live orders</p>
+          
+          <form onSubmit={handleLogin} className="space-y-4">
+            <input 
+              type="password" 
+              placeholder="Enter Password"
+              className="w-full px-5 py-4 rounded-2xl border-2 border-slate-100 focus:border-blue-500 outline-none font-bold text-center"
+              value={passwordInput}
+              onChange={(e) => setPasswordInput(e.target.value)}
+            />
+            <button className="w-full bg-blue-600 text-white py-4 rounded-2xl font-black hover:bg-blue-700 transition-colors">
+              Unlock Dashboard
+            </button>
+          </form>
+        </motion.div>
+      </div>
+    );
+  }
   return (
     <div className="min-h-screen bg-[#F8FAFC] p-4 md:p-8">
       <header className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
