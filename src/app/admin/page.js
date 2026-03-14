@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Phone, MapPin, Package, Clock, Hash, Lock, List } from 'lucide-react';
+import { Phone, MapPin, Package, Clock, Hash, Lock, List, Calendar } from 'lucide-react';
 
 export default function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -98,10 +98,10 @@ export default function AdminDashboard() {
       <div className="max-w-5xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-black text-slate-900">Live Production Queue</h1>
+            <h1 className="text-3xl font-black text-slate-900 tracking-tight">Live Production Queue</h1>
             <p className="text-slate-500 font-bold flex items-center gap-2">
               <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-              Monitoring Orders
+              Monitoring Live Updates
             </p>
           </div>
           <div className="bg-white px-6 py-3 rounded-2xl shadow-sm border border-slate-100">
@@ -111,7 +111,7 @@ export default function AdminDashboard() {
         </div>
 
         {loading ? (
-          <div className="text-center py-20 text-slate-400 font-bold">Loading secure data...</div>
+          <div className="text-center py-20 text-slate-400 font-bold">Connecting to Database...</div>
         ) : (
           <div className="grid gap-6">
             <AnimatePresence>
@@ -125,25 +125,33 @@ export default function AdminDashboard() {
                   {/* Top Header: Customer Info */}
                   <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4 border-b border-slate-50 pb-4">
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-blue-600 text-white rounded-xl flex items-center justify-center">
+                      <div className="w-12 h-12 bg-blue-600 text-white rounded-xl flex items-center justify-center shadow-lg shadow-blue-100">
                         <Package size={24} />
                       </div>
                       <div>
-                        <h3 className="font-black text-slate-900 text-xl">{order.customer_name || 'Unknown Client'}</h3>
-                        <div className="flex items-center gap-3 text-slate-500 text-xs font-bold">
-                          <span className="flex items-center gap-1 uppercase tracking-tighter"><Hash size={12}/> {order.id.toString().slice(-6)}</span>
-                          <span>•</span>
-                          <span className="flex items-center gap-1"><Clock size={12}/> {new Date(order.created_at).toLocaleTimeString()}</span>
+                        <h3 className="font-black text-slate-900 text-xl leading-tight">{order.customer_name || 'Anonymous Client'}</h3>
+                        <div className="flex items-center gap-3 text-slate-500 text-[11px] font-black uppercase tracking-wider mt-1">
+                          <span className="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded-md"><Hash size={12}/> {order.id.toString().slice(-6)}</span>
+                          
+                          {/* NEW: DATE AND TIME DISPLAY */}
+                          <span className="flex items-center gap-1 text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
+                            <Calendar size={12}/> 
+                            {new Date(order.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Clock size={12}/> 
+                            {new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap gap-2">
-                      <div className="flex items-center gap-2 text-slate-700 font-bold bg-slate-100 px-4 py-2 rounded-xl text-sm">
+                      <div className="flex items-center gap-2 text-slate-700 font-bold bg-slate-100 px-4 py-2 rounded-xl text-sm border border-slate-200">
                         <Phone size={14} className="text-blue-500" />
                         {order.contact_number || 'No contact'}
                       </div>
-                      <div className="flex items-center gap-2 text-slate-700 font-bold bg-slate-100 px-4 py-2 rounded-xl text-sm">
+                      <div className="flex items-center gap-2 text-slate-700 font-bold bg-slate-100 px-4 py-2 rounded-xl text-sm border border-slate-200">
                         <MapPin size={14} className="text-red-500" />
                         {order.delivery_location || 'No location'}
                       </div>
@@ -151,10 +159,10 @@ export default function AdminDashboard() {
                   </div>
 
                   {/* Order Breakdown Section */}
-                  <div className="bg-blue-50/50 rounded-2xl p-5">
-                    <div className="flex items-center gap-2 mb-4 text-blue-900 font-black text-xs uppercase tracking-widest">
+                  <div className="bg-blue-50/50 rounded-2xl p-5 border border-blue-100/50">
+                    <div className="flex items-center gap-2 mb-4 text-blue-900 font-black text-[10px] uppercase tracking-[0.2em]">
                       <List size={14} />
-                      Order Details
+                      Production Requirements
                     </div>
                     
                     <div className="flex flex-wrap gap-3">
@@ -162,9 +170,9 @@ export default function AdminDashboard() {
                         Object.entries(order.order_summary).map(([itemSize, quantity]) => (
                           quantity > 0 && (
                             <div key={itemSize} className="bg-white border border-blue-100 px-4 py-3 rounded-2xl shadow-sm flex items-center gap-3">
-                              <span className="text-blue-600 font-black text-xl">{quantity}</span>
+                              <span className="text-blue-600 font-black text-2xl">{quantity}</span>
                               <div className="flex flex-col leading-tight">
-                                <span className="text-slate-400 font-bold text-[10px] uppercase">Cases</span>
+                                <span className="text-slate-400 font-bold text-[10px] uppercase tracking-tight">Cases</span>
                                 <span className="text-slate-900 font-black text-sm">{itemSize}</span>
                               </div>
                             </div>
@@ -172,7 +180,7 @@ export default function AdminDashboard() {
                         ))
                       ) : (
                         <div className="bg-white border border-blue-100 px-4 py-3 rounded-2xl text-slate-500 font-bold italic">
-                          Total Quantity: {order.total_quantity} Units
+                          Total: {order.total_quantity} Units (Legacy Format)
                         </div>
                       )}
                     </div>
@@ -183,7 +191,7 @@ export default function AdminDashboard() {
             
             {orders.length === 0 && (
               <div className="bg-white border-2 border-dashed border-slate-200 rounded-[32px] py-20 text-center">
-                <p className="text-slate-400 font-bold uppercase tracking-widest">No active orders</p>
+                <p className="text-slate-400 font-bold uppercase tracking-widest italic">Waiting for new incoming orders...</p>
               </div>
             )}
           </div>
