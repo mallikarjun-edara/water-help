@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Phone, MapPin, Package, Clock, CheckCircle, Hash, Lock } from 'lucide-react';
+import { Phone, MapPin, Package, Clock, Hash, Lock, List } from 'lucide-react';
 
 export default function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -10,7 +10,6 @@ export default function AdminDashboard() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // --- 1. Handle Login ---
   const handleLogin = (e) => {
     e.preventDefault();
     if (passwordInput === "Factory2026") {
@@ -20,7 +19,6 @@ export default function AdminDashboard() {
     }
   };
 
-  // --- 2. Data Fetching & Real-time Logic ---
   useEffect(() => {
     if (!isAuthenticated) return;
 
@@ -48,8 +46,6 @@ export default function AdminDashboard() {
         { event: 'INSERT', schema: 'public', table: 'orders' }, 
         (payload) => {
           setOrders((prev) => [payload.new, ...prev]);
-          const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3');
-          audio.play().catch(e => console.log("Audio play blocked"));
         }
       )
       .subscribe();
@@ -59,107 +55,90 @@ export default function AdminDashboard() {
     };
   }, [isAuthenticated]);
 
-  // --- 3. Login Screen UI ---
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white p-8 rounded-3xl w-full max-w-md shadow-2xl"
-        >
-           <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
-             <Lock size={32} />
-           </div>
-           <h2 className="text-2xl font-black text-slate-900 mb-2 text-center">Factory Admin</h2>
-           <p className="text-slate-500 text-center mb-8 font-medium">Enter password to view live orders</p>
-           
+        <div className="bg-white p-8 rounded-3xl w-full max-w-md shadow-2xl">
+           <h2 className="text-2xl font-black text-slate-900 mb-6 text-center text-black">Factory Admin</h2>
            <form onSubmit={handleLogin} className="flex flex-col gap-4">
               <input 
                 type="password" 
                 value={passwordInput}
                 onChange={(e) => setPasswordInput(e.target.value)}
-                className="border-2 border-slate-100 p-4 rounded-2xl text-black font-bold text-center focus:border-blue-500 outline-none transition-all"
-                placeholder="••••••••"
-                autoFocus
+                className="border-2 border-slate-100 p-4 rounded-2xl text-black font-bold text-center outline-none focus:border-blue-500"
+                placeholder="Enter Password"
               />
-              <button className="bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-2xl font-black shadow-lg transition-all active:scale-95">
-                Unlock Dashboard
-              </button>
+              <button className="bg-blue-600 text-white p-4 rounded-2xl font-black">Unlock</button>
            </form>
-        </motion.div>
+        </div>
       </div>
     );
   }
 
-  // --- 4. Main Dashboard UI ---
   return (
     <div className="min-h-screen bg-[#F8FAFC] p-4 md:p-8 text-slate-900">
       <div className="max-w-5xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-3xl font-black text-slate-900">Live Orders</h1>
-            <p className="text-slate-500 font-bold flex items-center gap-2">
-              <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-              Monitoring Factory Pipeline
-            </p>
-          </div>
-          <div className="bg-white px-6 py-3 rounded-2xl shadow-sm border border-slate-100">
-            <span className="text-slate-400 font-bold text-sm uppercase">Total Today</span>
-            <p className="text-2xl font-black text-blue-600">{orders.length}</p>
-          </div>
-        </div>
+        <h1 className="text-3xl font-black mb-8 text-black">Live Production Queue</h1>
 
         {loading ? (
-          <div className="text-center py-20 text-slate-400 font-bold">Loading secure data...</div>
+          <div className="text-center py-20 font-bold text-slate-400">Loading factory data...</div>
         ) : (
-          <div className="grid gap-4">
+          <div className="grid gap-6">
             <AnimatePresence>
               {orders.map((order) => (
                 <motion.div
                   key={order.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  className="bg-white p-6 rounded-[24px] shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="bg-white p-6 rounded-[32px] shadow-sm border border-slate-100"
                 >
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
-                      <Package size={24} />
-                    </div>
-                    <div>
-                      <h3 className="font-black text-slate-900 text-lg">{order.customer_name || 'Unknown Client'}</h3>
-                      <div className="flex items-center gap-3 text-slate-500 text-sm font-bold">
-                        <span className="flex items-center gap-1"><Hash size={14}/> {order.id.toString().slice(-4)}</span>
-                        <span className="flex items-center gap-1"><Clock size={14}/> {new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                  {/* Top Row: Name and Contact */}
+                  <div className="flex flex-col md:flex-row justify-between mb-6 border-b border-slate-50 pb-4 gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-blue-600 text-white rounded-2xl flex items-center justify-center">
+                        <Package size={24} />
                       </div>
+                      <div>
+                        <h3 className="font-black text-xl text-black">{order.customer_name}</h3>
+                        <p className="text-slate-500 font-bold text-sm flex items-center gap-2">
+                          <Hash size={14}/> {order.id.toString().slice(-4)} • <Clock size={14}/> {new Date(order.created_at).toLocaleTimeString()}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                      <span className="bg-slate-100 text-slate-700 px-4 py-2 rounded-xl font-bold flex items-center gap-2">
+                        <Phone size={16} className="text-blue-500" /> {order.contact_number}
+                      </span>
+                      <span className="bg-red-50 text-red-700 px-4 py-2 rounded-xl font-bold flex items-center gap-2">
+                        <MapPin size={16} /> {order.delivery_location}
+                      </span>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-6">
-                    {/* UPDATED: contact_number */}
-                    <div className="flex items-center gap-2 text-slate-600 font-bold bg-slate-50 px-4 py-2 rounded-xl">
-                      <Phone size={16} className="text-blue-500" />
-                      {order.contact_number || 'No contact'}
-                    </div>
-                    {/* UPDATED: delivery_location */}
-                    <div className="flex items-center gap-2 text-slate-600 font-bold">
-                      <MapPin size={16} className="text-red-500" />
-                      {order.delivery_location || 'No location'}
-                    </div>
-                    {/* UPDATED: total_quantity */}
-                    <div className="bg-blue-600 text-white px-5 py-2 rounded-full font-black text-sm">
-                      {order.total_quantity || 0} Units
+                  {/* BOTTOM ROW: The Detailed Order Breakdown */}
+                  <div className="bg-blue-50/50 rounded-2xl p-5">
+                    <h4 className="text-blue-900 font-black text-xs uppercase tracking-wider mb-3 flex items-center gap-2">
+                      <List size={14} /> Order Breakdown
+                    </h4>
+                    <div className="flex flex-wrap gap-3">
+                      {order.order_summary && typeof order.order_summary === 'object' ? (
+                        Object.entries(order.order_summary).map(([size, qty]) => (
+                          qty > 0 && (
+                            <div key={size} className="bg-white border border-blue-100 px-4 py-3 rounded-xl shadow-sm">
+                              <span className="text-blue-600 font-black text-lg">{qty}</span>
+                              <span className="text-slate-400 font-bold ml-2">Cases of</span>
+                              <span className="text-slate-900 font-black ml-1">{size}</span>
+                            </div>
+                          )
+                        ))
+                      ) : (
+                        <div className="text-slate-500 font-bold italic">No detail provided - Total: {order.total_quantity}</div>
+                      )}
                     </div>
                   </div>
                 </motion.div>
               ))}
             </AnimatePresence>
-            
-            {orders.length === 0 && (
-              <div className="bg-white border-2 border-dashed border-slate-200 rounded-[32px] py-20 text-center">
-                <p className="text-slate-400 font-bold">Waiting for new orders...</p>
-              </div>
-            )}
           </div>
         )}
       </div>
