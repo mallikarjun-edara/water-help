@@ -63,7 +63,7 @@ export default function AdminDashboard() {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center p-6">
         <motion.div 
-          initial={{ opacity: 0, scale: 0.9 }} 
+          initial={{ opacity: 1, scale: 1 }} 
           animate={{ opacity: 1, scale: 1 }}
           className="bg-white p-8 rounded-[32px] shadow-2xl max-w-sm w-full text-center"
         >
