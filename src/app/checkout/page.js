@@ -141,6 +141,47 @@ function CheckoutContent() {
         onChange={(e) => setFormData({...formData, location: e.target.value})}
       />
     </div>
+    <div className="flex flex-col gap-2">
+  <label className="text-slate-700 font-bold text-sm ml-1 uppercase tracking-wide">
+    Delivery District
+  </label>
+  <div className="relative group">
+    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-blue-500 z-10">
+      <MapPin size={20} />
+    </div>
+    
+    <select
+      required
+      value={formData.delivery_location}
+      onChange={(e) => setFormData({ ...formData, delivery_location: e.target.value })}
+      className="w-full pl-12 pr-10 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-black font-bold focus:border-blue-500 focus:bg-white outline-none appearance-none cursor-pointer transition-all hover:border-slate-200"
+    >
+      <option value="" disabled>Select your district</option>
+      {[
+        "Alluri Sitharama Raju", "Anakapalli", "Ananthapuramu", "Annamayya", "Bapatla",
+        "Chittoor", "Dr. B.R. Ambedkar Konaseema", "East Godavari", "Eluru", "Guntur",
+        "Kakinada", "Krishna", "Kurnool", "Nandyal", "NTR", "Palnadu",
+        "Parvathipuram Manyam", "Prakasam", "Sri Potti Sriramulu Nellore", 
+        "Sri Sathya Sai", "Srikakulam", "Tirupati", "Visakhapatnam", 
+        "Vizianagaram", "West Godavari", "YSR Kadapa"
+      ].map((district) => (
+        <option key={district} value={district}>
+          {district}
+        </option>
+      ))}
+    </select>
+
+    {/* Custom Dropdown Arrow */}
+    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 9l6 6 6-6"/>
+      </svg>
+    </div>
+  </div>
+  <p className="text-[10px] text-slate-400 ml-1 font-medium italic">
+    * Currently delivering only within Andhra Pradesh districts
+  </p>
+</div>
 
     {/* Email Field */}
     <div className="relative group">
