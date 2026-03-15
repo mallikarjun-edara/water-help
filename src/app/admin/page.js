@@ -55,29 +55,52 @@ export default function AdminDashboard() {
   );
 
   if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-[#0F172A] flex items-center justify-center p-4">
-        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-white p-10 rounded-[40px] w-full max-w-md shadow-2xl">
-          <div className="w-20 h-20 bg-blue-600 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-xl shadow-blue-200">
-            <Lock size={36} className="text-white" />
-          </div>
-          <h2 className="text-3xl font-black text-slate-900 text-center mb-2">Security Portal</h2>
-          <p className="text-slate-400 text-center mb-8 font-medium italic">Factory Admin Access</p>
-          <form onSubmit={handleLogin} className="space-y-4">
+  return (
+    <div className="min-h-screen bg-[#0F172A] flex items-center justify-center p-4">
+      <motion.div 
+        initial={{ scale: 0.9, opacity: 0 }} 
+        animate={{ scale: 1, opacity: 1 }} 
+        className="bg-white p-10 rounded-[40px] w-full max-w-md shadow-2xl shadow-black/50"
+      >
+        <div className="w-20 h-20 bg-blue-600 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-xl shadow-blue-200">
+          <Lock size={36} className="text-white" />
+        </div>
+        
+        <h2 className="text-3xl font-black text-slate-900 text-center mb-2 tracking-tight">
+          Admin Access
+        </h2>
+        <p className="text-slate-400 text-center mb-8 font-bold text-sm uppercase tracking-widest">
+          Factory Terminal
+        </p>
+
+        <form onSubmit={handleLogin} className="space-y-6">
+          <div className="space-y-2">
+            <label className="text-[10px] font-black text-slate-400 uppercase ml-4">
+              Enter Secure Key
+            </label>
             <input 
-              type="password" value={passwordInput} autoFocus
+              type="password" 
+              value={passwordInput} 
+              autoFocus
               onChange={(e) => setPasswordInput(e.target.value)}
-              className="w-full p-5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-center font-bold text-xl focus:border-blue-600 outline-none transition-all"
-              placeholder="••••••••"
+              // THE FIX: Massive font size, ultra-bold, and extra spacing between dots
+              className="w-full p-6 bg-slate-50 border-4 border-slate-100 rounded-[24px] text-center font-black text-4xl tracking-[0.5em] text-blue-600 focus:border-blue-600 focus:bg-white outline-none transition-all placeholder:text-slate-200"
+              placeholder="••••"
             />
-            <button className="w-full bg-blue-600 hover:bg-blue-700 text-white p-5 rounded-2xl font-black text-lg shadow-lg shadow-blue-200 transition-all active:scale-95">
-              Unlock Terminal
-            </button>
-          </form>
-        </motion.div>
-      </div>
-    );
-  }
+          </div>
+
+          <button className="w-full bg-blue-600 hover:bg-blue-700 text-white p-5 rounded-[24px] font-black text-xl shadow-xl shadow-blue-200 transition-all active:scale-95 flex items-center justify-center gap-3">
+            Unlock Dashboard <ChevronRight size={24} />
+          </button>
+        </form>
+
+        <p className="mt-8 text-center text-slate-300 font-bold text-[10px] uppercase tracking-tighter">
+          &copy; 2026 Factory Management Systems
+        </p>
+      </motion.div>
+    </div>
+  );
+}
 
   return (
     <div className="min-h-screen bg-[#F1F5F9] text-slate-900 font-sans antialiased">
@@ -127,7 +150,7 @@ export default function AdminDashboard() {
               <motion.div
                 key={order.id}
                 layout
-                initial={{ opacity: 1, scale: 1 }}
+                initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="bg-white group rounded-[32px] border border-slate-200 hover:border-blue-400 transition-all flex flex-col md:flex-row overflow-hidden shadow-sm hover:shadow-xl hover:shadow-blue-900/5"
               >
