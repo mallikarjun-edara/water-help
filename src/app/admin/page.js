@@ -2,25 +2,25 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Phone, MapPin, Package, Clock, Hash, Lock, List, Calendar } from 'lucide-react';
+import { 
+  Phone, MapPin, Package, Clock, Hash, Lock, 
+  List, Calendar, Search, LayoutDashboard, 
+  ExternalLink, ChevronRight, Bell
+} from 'lucide-react';
 
 export default function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [passwordInput, setPasswordInput] = useState("");
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
 
-  // --- 1. Handle Login ---
   const handleLogin = (e) => {
     e.preventDefault();
-    if (passwordInput === "Factory2026") {
-      setIsAuthenticated(true);
-    } else {
-      alert("Wrong password");
-    }
+    if (passwordInput === "Factory2026") setIsAuthenticated(true);
+    else alert("Access Denied");
   };
 
-  // --- 2. Data Fetching & Real-time Logic ---
   useEffect(() => {
     if (!isAuthenticated) return;
 
@@ -30,173 +30,184 @@ export default function AdminDashboard() {
         .from('orders')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(20);
+        .limit(30);
 
-      if (error) {
-        console.error("Error fetching orders:", error);
-      } else {
-        setOrders(data || []);
-      }
+      if (!error) setOrders(data || []);
       setLoading(false);
     };
 
     fetchOrders();
 
-    const channel = supabase
-      .channel('admin-updates')
-      .on('postgres_changes', 
-        { event: 'INSERT', schema: 'public', table: 'orders' }, 
+    const channel = supabase.channel('admin-updates')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, 
         (payload) => {
           setOrders((prev) => [payload.new, ...prev]);
-          const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3');
-          audio.play().catch(e => console.log("Audio play blocked"));
-        }
-      )
+          new Audio('https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3').play().catch(() => {});
+        })
       .subscribe();
 
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    return () => supabase.removeChannel(channel);
   }, [isAuthenticated]);
 
-  // --- 3. Login Screen UI ---
+  const filteredOrders = orders.filter(o => 
+    o.customer_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    o.delivery_location?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 text-slate-900">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white p-8 rounded-3xl w-full max-w-md shadow-2xl"
-        >
-           <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
-             <Lock size={32} />
-           </div>
-           <h2 className="text-2xl font-black text-slate-900 mb-2 text-center">Factory Admin</h2>
-           <p className="text-slate-500 text-center mb-8 font-medium">Enter password to view live orders</p>
-           
-           <form onSubmit={handleLogin} className="flex flex-col gap-4">
-              <input 
-                type="password" 
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                className="border-2 border-slate-100 p-4 rounded-2xl text-black font-bold text-center focus:border-blue-500 outline-none transition-all"
-                placeholder="••••••••"
-                autoFocus
-              />
-              <button className="bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-2xl font-black shadow-lg transition-all active:scale-95">
-                Unlock Dashboard
-              </button>
-           </form>
+      <div className="min-h-screen bg-[#0F172A] flex items-center justify-center p-4">
+        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-white p-10 rounded-[40px] w-full max-w-md shadow-2xl">
+          <div className="w-20 h-20 bg-blue-600 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-xl shadow-blue-200">
+            <Lock size={36} className="text-white" />
+          </div>
+          <h2 className="text-3xl font-black text-slate-900 text-center mb-2">Security Portal</h2>
+          <p className="text-slate-400 text-center mb-8 font-medium italic">Factory Admin Access</p>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <input 
+              type="password" value={passwordInput} autoFocus
+              onChange={(e) => setPasswordInput(e.target.value)}
+              className="w-full p-5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-center font-bold text-xl focus:border-blue-600 outline-none transition-all"
+              placeholder="••••••••"
+            />
+            <button className="w-full bg-blue-600 hover:bg-blue-700 text-white p-5 rounded-2xl font-black text-lg shadow-lg shadow-blue-200 transition-all active:scale-95">
+              Unlock Terminal
+            </button>
+          </form>
         </motion.div>
       </div>
     );
   }
 
-  // --- 4. Main Dashboard UI ---
   return (
-    <div className="min-h-screen bg-[#F8FAFC] p-4 md:p-8 text-slate-900">
-      <div className="max-w-5xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-3xl font-black text-slate-900 tracking-tight">Live Production Queue</h1>
-            <p className="text-slate-500 font-bold flex items-center gap-2">
-              <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-              Monitoring Live Updates
-            </p>
+    <div className="min-h-screen bg-[#F1F5F9] text-slate-900 font-sans antialiased">
+      {/* Top Navbar */}
+      <nav className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 px-4 md:px-8 py-4">
+        <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-100">
+              <LayoutDashboard size={20} />
+            </div>
+            <div>
+              <h1 className="text-xl font-black tracking-tight">Command Center</h1>
+              <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest flex items-center gap-1">
+                <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span> Live Production
+              </p>
+            </div>
           </div>
-          <div className="bg-white px-6 py-3 rounded-2xl shadow-sm border border-slate-100">
-            <span className="text-slate-400 font-bold text-sm uppercase">Orders Today</span>
-            <p className="text-2xl font-black text-blue-600">{orders.length}</p>
+
+          <div className="relative w-full md:w-96 group">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" size={18} />
+            <input 
+              type="text" placeholder="Search District or Shop Name..."
+              value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-12 pr-6 py-3 bg-slate-100 border-none rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition-all font-bold text-sm"
+            />
+          </div>
+        </div>
+      </nav>
+
+      <main className="max-w-[1400px] mx-auto p-4 md:p-8">
+        {/* Stats Row */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div className="bg-white p-6 rounded-[32px] shadow-sm border border-slate-200">
+            <p className="text-slate-400 font-black text-[10px] uppercase tracking-widest mb-1">Queue Depth</p>
+            <p className="text-3xl font-black text-blue-600">{filteredOrders.length}</p>
+          </div>
+          <div className="bg-white p-6 rounded-[32px] shadow-sm border border-slate-200">
+            <p className="text-slate-400 font-black text-[10px] uppercase tracking-widest mb-1">Last Update</p>
+            <p className="text-3xl font-black text-slate-800">{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
           </div>
         </div>
 
-        {loading ? (
-          <div className="text-center py-20 text-slate-400 font-bold">Connecting to Database...</div>
-        ) : (
-          <div className="grid gap-6">
-            <AnimatePresence>
-              {orders.map((order) => (
-                <motion.div
-                  key={order.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="bg-white p-6 rounded-[32px] shadow-sm border border-slate-100 overflow-hidden"
-                >
-                  {/* Top Header: Customer Info */}
-                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4 border-b border-slate-50 pb-4">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-blue-600 text-white rounded-xl flex items-center justify-center shadow-lg shadow-blue-100">
-                        <Package size={24} />
+        {/* Compact Grid Layout */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <AnimatePresence>
+            {filteredOrders.map((order) => (
+              <motion.div
+                key={order.id}
+                layout
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="bg-white group rounded-[32px] border border-slate-200 hover:border-blue-400 transition-all flex flex-col md:flex-row overflow-hidden shadow-sm hover:shadow-xl hover:shadow-blue-900/5"
+              >
+                {/* Left Panel: Distributor Info */}
+                <div className="md:w-2/5 p-6 border-r border-slate-50 flex flex-col justify-between bg-slate-50/30">
+                  <div>
+                    <div className="flex justify-between items-start mb-4">
+                      <div className="bg-white border border-slate-200 px-3 py-1 rounded-full text-[10px] font-black text-slate-400">
+                        #{order.id.toString().slice(-5)}
                       </div>
-                      <div>
-                        <h3 className="font-black text-slate-900 text-xl leading-tight">{order.customer_name || 'Anonymous Client'}</h3>
-                        <div className="flex items-center gap-3 text-slate-500 text-[11px] font-black uppercase tracking-wider mt-1">
-                          <span className="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded-md"><Hash size={12}/> {order.id.toString().slice(-6)}</span>
-                          
-                          {/* NEW: DATE AND TIME DISPLAY */}
-                          <span className="flex items-center gap-1 text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
-                            <Calendar size={12}/> 
-                            {new Date(order.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Clock size={12}/> 
-                            {new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          </span>
-                        </div>
+                      <div className="flex items-center gap-1 text-[10px] font-black text-blue-500 uppercase tracking-tighter">
+                        <Clock size={12}/> {new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </div>
                     </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      <div className="flex items-center gap-2 text-slate-700 font-bold bg-slate-100 px-4 py-2 rounded-xl text-sm border border-slate-200">
-                        <Phone size={14} className="text-blue-500" />
-                        {order.contact_number || 'No contact'}
+                    <h3 className="text-xl font-black text-slate-900 leading-tight mb-2 group-hover:text-blue-600 transition-colors">
+                      {order.customer_name || 'Generic Distributor'}
+                    </h3>
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2 text-slate-500 text-xs font-bold bg-white/50 p-2 rounded-xl border border-slate-100">
+                        <MapPin size={14} className="text-red-500 shrink-0" />
+                        <span className="truncate">{order.delivery_location}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-slate-700 font-bold bg-slate-100 px-4 py-2 rounded-xl text-sm border border-slate-200">
-                        <MapPin size={14} className="text-red-500" />
-                        {order.delivery_location || 'No location'}
+                      <div className="flex items-center gap-2 text-slate-500 text-xs font-bold bg-white/50 p-2 rounded-xl border border-slate-100">
+                        <Phone size={14} className="text-blue-500 shrink-0" />
+                        {order.contact_number}
                       </div>
                     </div>
                   </div>
-
-                  {/* Order Breakdown Section */}
-                  <div className="bg-blue-50/50 rounded-2xl p-5 border border-blue-100/50">
-                    <div className="flex items-center gap-2 mb-4 text-blue-900 font-black text-[10px] uppercase tracking-[0.2em]">
-                      <List size={14} />
-                      Production Requirements
-                    </div>
-                    
-                    <div className="flex flex-wrap gap-3">
-                      {order.order_summary && typeof order.order_summary === 'object' ? (
-                        Object.entries(order.order_summary).map(([itemSize, quantity]) => (
-                          quantity > 0 && (
-                            <div key={itemSize} className="bg-white border border-blue-100 px-4 py-3 rounded-2xl shadow-sm flex items-center gap-3">
-                              <span className="text-blue-600 font-black text-2xl">{quantity}</span>
-                              <div className="flex flex-col leading-tight">
-                                <span className="text-slate-400 font-bold text-[10px] uppercase tracking-tight">Cases</span>
-                                <span className="text-slate-900 font-black text-sm">{itemSize}</span>
-                              </div>
-                            </div>
-                          )
-                        ))
-                      ) : (
-                        <div className="bg-white border border-blue-100 px-4 py-3 rounded-2xl text-slate-500 font-bold italic">
-                          Total: {order.total_quantity} Units (Legacy Format)
-                        </div>
-                      )}
-                    </div>
+                  
+                  <div className="mt-6 flex gap-2">
+                    <a href={`tel:${order.contact_number}`} className="flex-1 bg-blue-600 text-white py-3 rounded-2xl flex items-center justify-center gap-2 font-black text-xs active:scale-95 transition-all shadow-lg shadow-blue-100">
+                      <Phone size={14} /> Call Now
+                    </a>
                   </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-            
-            {orders.length === 0 && (
-              <div className="bg-white border-2 border-dashed border-slate-200 rounded-[32px] py-20 text-center">
-                <p className="text-slate-400 font-bold uppercase tracking-widest italic">Waiting for new incoming orders...</p>
-              </div>
-            )}
+                </div>
+
+                {/* Right Panel: Production List */}
+                <div className="md:w-3/5 p-6 bg-white flex flex-col">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em]">Product Manifest</span>
+                    <span className="text-[10px] font-black text-blue-600 bg-blue-50 px-2 py-1 rounded-md tracking-widest">
+                      {new Date(order.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-2 flex-grow">
+                    {order.order_summary && typeof order.order_summary === 'object' ? (
+                      Object.entries(order.order_summary).map(([size, qty]) => qty > 0 && (
+                        <div key={size} className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100 group-hover:bg-blue-50/50 group-hover:border-blue-100 transition-colors">
+                          <div className="flex flex-col">
+                            <span className="text-slate-900 font-black text-sm uppercase">{size}</span>
+                            <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter italic">Standard Packaging</span>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-2xl font-black text-slate-900">{qty}</span>
+                            <span className="text-[10px] font-black text-slate-400 ml-1 uppercase">Cases</span>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="h-full flex items-center justify-center border-2 border-dashed border-slate-100 rounded-2xl italic text-slate-400 text-xs">
+                        Manual Entry: {order.total_quantity} units
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+
+        {filteredOrders.length === 0 && (
+          <div className="py-32 text-center">
+            <div className="w-20 h-20 bg-slate-200 rounded-full flex items-center justify-center mx-auto mb-4">
+               <Package size={32} className="text-slate-400" />
+            </div>
+            <p className="text-slate-400 font-black uppercase tracking-widest">No Incoming Shipments</p>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }
