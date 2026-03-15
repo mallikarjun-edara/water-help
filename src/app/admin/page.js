@@ -127,7 +127,7 @@ export default function AdminDashboard() {
               <motion.div
                 key={order.id}
                 layout
-                initial={{ opacity: 1, scale: 0.98 }}
+                initial={{ opacity: 1, scale: 1 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="bg-white group rounded-[32px] border border-slate-200 hover:border-blue-400 transition-all flex flex-col md:flex-row overflow-hidden shadow-sm hover:shadow-xl hover:shadow-blue-900/5"
               >
