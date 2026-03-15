@@ -3,9 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Phone, MapPin, Package, Clock, Hash, Lock, 
-  List, Calendar, Search, LayoutDashboard, 
-  ExternalLink, ChevronRight, Bell
+  Phone, MapPin, Package, Clock, Lock, 
+  Search, LayoutDashboard, ChevronRight 
 } from 'lucide-react';
 
 export default function AdminDashboard() {
@@ -15,12 +14,25 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
 
+  // --- 1. PIN Login Logic ---
   const handleLogin = (e) => {
-    e.preventDefault();
-    if (passwordInput === "Factory2026") setIsAuthenticated(true);
-    else alert("Access Denied");
+    if (e) e.preventDefault();
+    if (passwordInput === "2756") {
+      setIsAuthenticated(true);
+    } else if (passwordInput.length === 4) {
+      alert("Invalid PIN");
+      setPasswordInput("");
+    }
   };
 
+  // Auto-submit when 4 digits are entered
+  useEffect(() => {
+    if (passwordInput.length === 4) {
+      handleLogin();
+    }
+  }, [passwordInput]);
+
+  // --- 2. Real-time Data Fetching ---
   useEffect(() => {
     if (!isAuthenticated) return;
 
@@ -54,61 +66,71 @@ export default function AdminDashboard() {
     o.delivery_location?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  // --- 3. PIN Entry Screen ---
   if (!isAuthenticated) {
-  return (
-    <div className="min-h-screen bg-[#0F172A] flex items-center justify-center p-4">
-      <motion.div 
-        initial={{ scale: 0.9, opacity: 0 }} 
-        animate={{ scale: 1, opacity: 1 }} 
-        className="bg-white p-10 rounded-[40px] w-full max-w-md shadow-2xl shadow-black/50"
-      >
-        <div className="w-20 h-20 bg-blue-600 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-xl shadow-blue-200">
-          <Lock size={36} className="text-white" />
-        </div>
-        
-        <h2 className="text-3xl font-black text-slate-900 text-center mb-2 tracking-tight">
-          Admin Access
-        </h2>
-        <p className="text-slate-400 text-center mb-8 font-bold text-sm uppercase tracking-widest">
-          Factory Terminal
-        </p>
-
-        <form onSubmit={handleLogin} className="space-y-6">
-          <div className="space-y-2">
-            <label className="text-[10px] font-black text-slate-400 uppercase ml-4">
-              Enter Secure Key
-            </label>
-            <input 
-              type="password" 
-              value={passwordInput} 
-              autoFocus
-              onChange={(e) => setPasswordInput(e.target.value)}
-              // THE FIX: Massive font size, ultra-bold, and extra spacing between dots
-              className="w-full p-6 bg-slate-50 border-4 border-slate-100 rounded-[24px] text-center font-black text-4xl tracking-[0.5em] text-blue-600 focus:border-blue-600 focus:bg-white outline-none transition-all placeholder:text-slate-200"
-              placeholder="••••"
-            />
+    return (
+      <div className="min-h-screen bg-[#0F172A] flex items-center justify-center p-4">
+        <motion.div 
+          initial={{ scale: 0.9, opacity: 0 }} 
+          animate={{ scale: 1, opacity: 1 }} 
+          className="bg-white p-10 rounded-[40px] w-full max-w-sm shadow-2xl shadow-black/50 text-center"
+        >
+          <div className="w-20 h-20 bg-blue-600 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-xl shadow-blue-200">
+            <Lock size={36} className="text-white" />
           </div>
+          
+          <h2 className="text-3xl font-black text-slate-900 mb-2">Admin PIN</h2>
+          <p className="text-slate-400 mb-8 font-bold text-xs uppercase tracking-widest">
+            Factory Access Terminal
+          </p>
 
-          <button className="w-full bg-blue-600 hover:bg-blue-700 text-white p-5 rounded-[24px] font-black text-xl shadow-xl shadow-blue-200 transition-all active:scale-95 flex items-center justify-center gap-3">
-            Unlock Dashboard <ChevronRight size={24} />
-          </button>
-        </form>
+          <form onSubmit={handleLogin} className="space-y-6">
+            <div className="relative">
+              <input 
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength="4"
+                value={passwordInput} 
+                autoFocus
+                onChange={(e) => {
+                  const val = e.target.value.replace(/\D/g, ''); // Only allow numbers
+                  setPasswordInput(val);
+                }}
+                // ULTRA VISIBILITY: Huge text, blue color, and wide spacing
+                className="w-full p-6 bg-slate-50 border-4 border-slate-100 rounded-[28px] text-center font-black text-5xl tracking-[0.4em] text-blue-600 focus:border-blue-600 focus:bg-white outline-none transition-all placeholder:text-slate-200"
+                placeholder="0000"
+              />
+            </div>
 
-        <p className="mt-8 text-center text-slate-300 font-bold text-[10px] uppercase tracking-tighter">
-          &copy; 2026 Factory Management Systems
-        </p>
-      </motion.div>
-    </div>
-  );
-}
+            {/* Visual PIN Dots */}
+            <div className="flex justify-center gap-3">
+              {[1, 2, 3, 4].map((dot) => (
+                <div 
+                  key={dot}
+                  className={`w-4 h-4 rounded-full transition-colors duration-200 ${
+                    passwordInput.length >= dot ? 'bg-blue-600' : 'bg-slate-200'
+                  }`}
+                />
+              ))}
+            </div>
+          </form>
 
+          <p className="mt-12 text-slate-300 font-bold text-[10px] uppercase tracking-widest">
+            &copy; 2026 Secure Access
+          </p>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // --- 4. Main Dashboard UI ---
   return (
     <div className="min-h-screen bg-[#F1F5F9] text-slate-900 font-sans antialiased">
-      {/* Top Navbar */}
       <nav className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 px-4 md:px-8 py-4">
         <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-100">
+            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white">
               <LayoutDashboard size={20} />
             </div>
             <div>
@@ -119,19 +141,18 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="relative w-full md:w-96 group">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" size={18} />
+          <div className="relative w-full md:w-96">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
             <input 
-              type="text" placeholder="Search District or Shop Name..."
+              type="text" placeholder="Search District or Shop..."
               value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-12 pr-6 py-3 bg-slate-100 border-none rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition-all font-bold text-sm"
+              className="w-full pl-12 pr-6 py-3 bg-slate-100 border-none rounded-xl outline-none focus:ring-2 focus:ring-blue-500 font-bold text-sm"
             />
           </div>
         </div>
       </nav>
 
       <main className="max-w-[1400px] mx-auto p-4 md:p-8">
-        {/* Stats Row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <div className="bg-white p-6 rounded-[32px] shadow-sm border border-slate-200">
             <p className="text-slate-400 font-black text-[10px] uppercase tracking-widest mb-1">Queue Depth</p>
@@ -143,7 +164,6 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Compact Grid Layout */}
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
           <AnimatePresence>
             {filteredOrders.map((order) => (
