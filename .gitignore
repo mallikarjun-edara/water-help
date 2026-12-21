@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+build
+.env.local
+.env*.local
+.DS_Store
+next-env.d.ts
+
+.zcode-site/
+
+# logs and local env files
+dev.log
+*.log
+.env

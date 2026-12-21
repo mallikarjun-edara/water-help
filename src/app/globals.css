@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f4f7fb;
+  --foreground: #0f172a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-outfit);
+}
+
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  }
+}
+
+/* All custom classes live inside @layer utilities — Turbopack's Tailwind v4
+   pipeline drops unlayered rules from this file. */
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* ---------- brand helpers ---------- */
+
+  .text-gradient {
+    background: linear-gradient(92deg, #ffffff 10%, #b8ecff 55%, #6fd8ff 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .text-gradient-brand {
+    background: linear-gradient(92deg, #0b6bcb 10%, #0fb9e4 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .bg-brand-gradient {
+    background: linear-gradient(135deg, #0b6bcb 0%, #0e86d8 55%, #0fb9e4 100%);
+  }
+
+  .shadow-brand {
+    box-shadow: 0 20px 45px -18px rgba(11, 107, 203, 0.35);
+  }
+
+  .shadow-glow {
+    box-shadow: 0 0 44px -6px rgba(15, 185, 228, 0.45);
+  }
+
+  .shadow-card {
+    box-shadow: 0 12px 34px -20px rgba(2, 60, 120, 0.28);
+  }
+
+  /* rising bubbles on the landing page */
+  @keyframes bubble-rise {
+    0% {
+      transform: translate3d(0, 12vh, 0) scale(0.6);
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.5;
+    }
+    60% {
+      opacity: 0.35;
+    }
+    100% {
+      transform: translate3d(var(--drift, 20px), -110vh, 0) scale(1.1);
+      opacity: 0;
+    }
+  }
+  .bubble {
+    position: absolute;
+    bottom: -10vh;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle at 30% 30%,
+      rgba(255, 255, 255, 0.5),
+      rgba(255, 255, 255, 0.06) 62%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    animation: bubble-rise linear infinite;
+    pointer-events: none;
+  }
+
+  /* splash screen progress bar */
+  @keyframes fill-bar {
+    from {
+      width: 4%;
+    }
+    to {
+      width: 100%;
+    }
+  }
+  .fill-bar {
+    animation: fill-bar 1.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  /* expanding ripple rings behind the logo */
+  @keyframes ripple {
+    0% {
+      transform: scale(0.72);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(1.85);
+      opacity: 0;
+    }
+  }
+  .ripple {
+    animation: ripple 2s ease-out infinite;
+  }
+  .ripple-late {
+    animation: ripple 2s ease-out infinite;
+    animation-delay: 1s;
+  }
+
+  /* shimmer sweep across primary buttons */
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-130%);
+    }
+    100% {
+      transform: translateX(240%);
+    }
+  }
+  .shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 32%,
+      rgba(255, 255, 255, 0.35) 50%,
+      transparent 68%
+    );
+    animation: shimmer 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* subtle grid pattern for the dark admin */
+  .grid-dark {
+    background-image: linear-gradient(
+        rgba(148, 163, 184, 0.055) 1px,
+        transparent 1px
+      ),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  /* quantity pop when the number changes */
+  @keyframes pop {
+    0% {
+      transform: scale(1.35);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  .pop {
+    animation: pop 0.22s ease-out;
+  }
+}
